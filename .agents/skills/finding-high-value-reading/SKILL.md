@@ -137,10 +137,10 @@ a draft.
 For "repo of the day", "what's trending" or "new tools in X":
 
 1. Fetch [GitHub Trending](https://github.com/trending?since=daily), plus the
-   language pages that match the profile (`/trending/python`, `/trending/mojo`).
+   language pages that match the profile (`/trending/python`).
    Use `since=weekly` when daily is noisy or the request isn't time-sensitive.
 2. Filter against `interests.md`: keep repos about AI and agents, developer
-   tooling, GPU and compute, infrastructure, or a current focus topic. Drop
+   tooling, infrastructure, or a current focus topic. Drop
    awesome-lists, course dumps, crypto, and anything in *Not interested*.
 3. Open each survivor's README. Keep it only if you can say what it does and why
    it is gaining attention: a new capability, a notable author or org, or a

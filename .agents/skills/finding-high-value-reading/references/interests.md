@@ -5,20 +5,8 @@ a new interest or a depth preference, and give the change a date. The wiki
 (`~/Projects/dima/wiki`) records what he has learned; this file records what he is
 looking for now.
 
-## Current focus (as of 2026-10-22)
+## Current focus (as of 2026-12-14)
 
-- **Mojo, the MAX framework, and GPU programming / AI compute.** He is learning these
-  now. Hardware-aware material, kernels explained conceptually, and Modular's own
-  news and design rationale are all in scope.
-  - 2026-10-22: Building a conceptual map of LLM inference and serving techniques:
-    KV memory, scheduling, attention kernels, quantization, disaggregation and
-    parallelism; wants separate notes with mechanisms and trade-offs.
-  - 2026-10-22: Comparing interactive cloud GPU development environments for
-    PyTorch, vLLM and Mojo, especially local VS Code over SSH, browser IDEs,
-    Runpod, Modal and access to GPU clusters.
-  - 2026-11-05: Asking how GPUs are shared (MPS, MIG, Run:ai) and how the serving
-    stack layers (Triton, vLLM); wants isolation guarantees and failure behavior,
-    not just features.
 - **AI engineering:** agents, harnesses, context engineering, evals, LLM gateways and
   observability (see `ai-engineering/` in the wiki).
   - 2026-10-22: Interested in PTC adoption and whether improving models and harnesses

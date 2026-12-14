@@ -37,7 +37,9 @@ technology choice, and what it cost.
 | [Chip Huyen](https://huyenchip.com/blog/), [Eugene Yan](https://eugeneyan.com/writing/), [Hamel Husain](https://hamel.dev/) | Production ML/LLM systems, evals, lessons from real deployments |
 | [Latent Space](https://www.latent.space/), [Interconnects](https://www.interconnects.ai/) (Nathan Lambert), [Sebastian Raschka](https://magazine.sebastianraschka.com/) | Industry context, post-training, model architecture. Latent Space AI News headlines are a good quick feed, but its event write-ups are low signal. |
 
-## GPU programming and AI compute
+## GPU programming and AI compute (deprioritized 2026-12-14)
+
+Reference only if Dima asks to revisit Mojo, MAX, GPU programming, or LLM inference/serving. Do not pull from these proactively.
 
 | Source | Strong on |
 | --- | --- |
@@ -54,7 +56,7 @@ technology choice, and what it cost.
 
 | Source | Use |
 | --- | --- |
-| [GitHub Trending](https://github.com/trending?since=daily) | Repos gaining stars today. Filter by language: [Python](https://github.com/trending/python?since=daily), [Mojo](https://github.com/trending/mojo?since=daily). Use `since=weekly` for a less noisy view. |
+| [GitHub Trending](https://github.com/trending?since=daily) | Repos gaining stars today. Filter by language: [Python](https://github.com/trending/python?since=daily). Use `since=weekly` for a less noisy view. |
 | [GitHub blog](https://github.blog/), [GitHub engineering](https://github.blog/engineering/) | GitHub product changes and how GitHub runs its own infrastructure |
 
 ## Curators: someone else already filtered
