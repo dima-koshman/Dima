@@ -85,3 +85,8 @@ categories.
 - **Decision-model hype**, 2026-11-11. They are efficient for decisions, but the
   niche is narrower than the hype. He found no natural fit in his work or hobby
   projects. Mention one only with a concrete use case close to his work.
+- **ML-ecosystem telemetry & niche metric plumbing** (e.g. Hugging Face download-count
+  mechanics, library caching quirks in `Transformers`/`vLLM`/`Diffusers`), dismissed
+  2026-12-15. Too niche and technical with no practical use for choosing models or
+  building systems. Keep "metric trustworthiness" focused strictly on LLM evaluation
+  benchmarks, leaderboard methodology, and benchmaxxing that affect real model picks.
