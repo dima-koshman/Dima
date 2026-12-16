@@ -5,7 +5,7 @@ a new interest or a depth preference, and give the change a date. The wiki
 (`~/Projects/dima/wiki`) records what he has learned; this file records what he is
 looking for now.
 
-## Current focus (as of 2026-12-14)
+## Current focus (as of 2026-12-16)
 
 - **AI engineering:** agents, harnesses, context engineering, evals, LLM gateways and
   observability (see `ai-engineering/` in the wiki).
@@ -13,6 +13,9 @@ looking for now.
     complement orchestration techniques or make them less useful.
   - 2026-10-22: Main orchestration interest is dynamic subagents: generated code
     coordinating workers, rather than generic API-tool orchestration.
+  - 2026-12-16: Concrete real-world AI-assisted engineering workflow & agent-harness
+    case studies (e.g. specs-as-source-code, compiler errors as agent feedback loops,
+    multi-agent fleets) are high signal.
 - **Software engineering decisions at scale:** why strong organizations choose what
   they choose (monorepos, SRE practice, distributed systems).
 - **Which skills hold value as AI improves (2026-11-04):** he wants to hand execution to
@@ -24,6 +27,9 @@ looking for now.
     leaderboard method changes and benchmaxxing evidence, such as fresh or mutated
     tasks that show public scores falling apart. The wiki's LLM Leaderboards note
     has the current picture.
+  - 2026-12-16: Always surface major lab model launches (e.g. Google/Gemini, OpenAI,
+    Anthropic), including specialized frontier models like decision/routing models
+    (such as Gemini Decision 2). Do not suppress major model drops as "hype".
 
 ## Depth preference
 
@@ -82,6 +88,11 @@ categories.
   background. One-line news is enough, with no deep reading. Exception: material on
   what native async won't fix, such as conflicting edits and the human review
   bottleneck.
-- **Decision-model hype**, 2026-11-11. They are efficient for decisions, but the
-  niche is narrower than the hype. He found no natural fit in his work or hobby
-  projects. Mention one only with a concrete use case close to his work.
+- **Language-specific / OSS maintainer contribution policies** (e.g. Go's CL/LLM
+  contribution policy), dismissed 2026-12-16. Skip unless it surfaces a broader
+  org/engineering workflow lesson beyond language-maintainer housekeeping.
+- **ML-ecosystem telemetry & niche metric plumbing** (e.g. Hugging Face download-count
+  mechanics, library caching quirks in `Transformers`/`vLLM`/`Diffusers`), dismissed
+  2026-12-15. Too niche and technical with no practical use for choosing models or
+  building systems. Keep "metric trustworthiness" focused strictly on LLM evaluation
+  benchmarks, leaderboard methodology, and benchmaxxing that affect real model picks.
