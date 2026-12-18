@@ -88,6 +88,9 @@ categories.
   background. One-line news is enough, with no deep reading. Exception: material on
   what native async won't fix, such as conflicting edits and the human review
   bottleneck.
+- **Vendor CLI / SDK product-promotion posts** (e.g. LangChain/LangSmith CLI
+  tutorials), dismissed 2026-12-18. Skip posts centered on adopting a vendor's own
+  CLI or SDK, even if wrapped in agent-harness tips.
 - **Language-specific / OSS maintainer contribution policies** (e.g. Go's CL/LLM
   contribution policy), dismissed 2026-12-16. Skip unless it surfaces a broader
   org/engineering workflow lesson beyond language-maintainer housekeeping.
