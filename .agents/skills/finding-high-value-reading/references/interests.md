@@ -27,9 +27,11 @@ looking for now.
     leaderboard method changes and benchmaxxing evidence, such as fresh or mutated
     tasks that show public scores falling apart. The wiki's LLM Leaderboards note
     has the current picture.
-  - 2026-12-16: Always surface major lab model launches (e.g. Google/Gemini, OpenAI,
-    Anthropic), including specialized frontier models like decision/routing models
-    (such as Gemini Decision 2). Do not suppress major model drops as "hype".
+  - 2026-12-18: Always surface model releases and updates from the Big 3
+    (Google/Gemini, OpenAI, Anthropic) — including specialized or less significant
+    drops (such as Gemini Decision 2). For all other providers (Mistral, DeepSeek,
+    Qwen, Meta, etc.), only surface releases that are outstanding or break the
+    quality/cost/speed efficiency Pareto frontier.
 
 ## Depth preference
 
@@ -88,6 +90,17 @@ categories.
   background. One-line news is enough, with no deep reading. Exception: material on
   what native async won't fix, such as conflicting edits and the human review
   bottleneck.
+- **Routine non-Big-3 model releases** (Mistral, DeepSeek, Qwen, Meta, etc.),
+  updated 2026-12-18. Skip unless they are genuinely outstanding or break the
+  quality/cost/speed efficiency Pareto frontier (always keep Google, OpenAI, and
+  Anthropic model updates).
+- **Early-stage / hobbyist `Show HN` agent-harness wrappers or plugins**, dismissed
+  2026-12-18. Skip small, early-stage harness plugins with no clear differentiator
+  over built-in IDE agent views (e.g. VS Code) or existing planning tools like
+  Jira/GitHub Projects.
+- **Vendor CLI / SDK product-promotion posts** (e.g. LangChain/LangSmith CLI
+  tutorials), dismissed 2026-12-18. Skip posts centered on adopting a vendor's own
+  CLI or SDK, even if wrapped in agent-harness tips.
 - **Language-specific / OSS maintainer contribution policies** (e.g. Go's CL/LLM
   contribution policy), dismissed 2026-12-16. Skip unless it surfaces a broader
   org/engineering workflow lesson beyond language-maintainer housekeeping.
