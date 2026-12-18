@@ -94,6 +94,10 @@ categories.
   updated 2026-12-18. Skip unless they are genuinely outstanding or break the
   quality/cost/speed efficiency Pareto frontier (always keep Google, OpenAI, and
   Anthropic model updates).
+- **Early-stage / hobbyist `Show HN` agent-harness wrappers or plugins**, dismissed
+  2026-12-18. Skip small, early-stage harness plugins with no clear differentiator
+  over built-in IDE agent views (e.g. VS Code) or existing planning tools like
+  Jira/GitHub Projects.
 - **Vendor CLI / SDK product-promotion posts** (e.g. LangChain/LangSmith CLI
   tutorials), dismissed 2026-12-18. Skip posts centered on adopting a vendor's own
   CLI or SDK, even if wrapped in agent-harness tips.
