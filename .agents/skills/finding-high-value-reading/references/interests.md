@@ -109,3 +109,6 @@ categories.
   2026-12-15. Too niche and technical with no practical use for choosing models or
   building systems. Keep "metric trustworthiness" focused strictly on LLM evaluation
   benchmarks, leaderboard methodology, and benchmaxxing that affect real model picks.
+- **Low-level infosec, network-protocol, and cryptographic plumbing** (e.g. BGP/RPKI
+  outages, PKI/TLS internals, exploit mechanics), dismissed 2026-12-19. Too technical
+  and outside his focus unless it surfaces a clear, accessible systems or org lesson.
