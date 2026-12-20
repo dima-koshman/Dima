@@ -112,3 +112,12 @@ categories.
 - **Low-level infosec, network-protocol, and cryptographic plumbing** (e.g. BGP/RPKI
   outages, PKI/TLS internals, exploit mechanics), dismissed 2026-12-19. Too technical
   and outside his focus unless it surfaces a clear, accessible systems or org lesson.
+- **Opinionated provider hot-takes**, dismissed 2026-12-20. Skip posts that reframe
+  public pricing/leaderboard charts as a call to switch providers (e.g. Lukas Schwab,
+  "Don't pay Claude API rates") unless backed by new independent measurements,
+  reproducible methodology, or a durable mechanism.
+- **Vendor product-launch posts with unverified efficiency claims**, dismissed
+  2026-12-20. Skip launches whose headline benefits (e.g. SpannerCG token savings)
+  rest on internal A/B tests with no public methodology, sample sizes, baselines, or
+  datasets — unless there is auditable evidence, an independent replication, or a
+  mechanism testable without adopting the vendor product.
