@@ -1,6 +1,6 @@
 ---
 name: development-best-practices
-description: Cross-project local development hygiene and preferences — the worktree-to-main workflow, git branch/worktree cleanup, VS Code task conventions, direnv/environment-variable layout, and other day-to-day dev workflow conventions. Use when starting feature work in a worktree, finishing a branch, merging to main, pushing to main, monitoring or fixing a GitHub Actions run after a push, cleaning up local git branches, pruning merged/deleted branches, tidying worktrees, creating or renaming VS Code tasks, writing a local helper or dev script (prefer Python over shell), writing or editing YAML (block style by default), writing or changing a project's `.envrc`, deciding where to keep environment variables or credentials for local development, keeping global (work) skills, MCP servers or instructions out of a personal project's coding agents (agent profiles), updating OpenCode plugins, setting or changing a container's timezone in a Dockerfile or deployment, or setting up recurring local-dev maintenance.
+description: Cross-project local development hygiene and preferences — the worktree-to-main workflow, git branch/worktree cleanup, VS Code task conventions, direnv/environment-variable layout, and other day-to-day dev workflow conventions. Use when starting feature work in a worktree, finishing a branch, merging to main, pushing to main, monitoring or fixing a GitHub Actions run after a push, cleaning up local git branches, pruning merged/deleted branches, tidying worktrees, creating or renaming VS Code tasks, writing a local helper or dev script (prefer Python over shell), writing or editing YAML (block style by default), writing or changing a project's `.envrc`, deciding where to keep environment variables or credentials for local development, keeping global (work) skills, MCP servers or instructions out of a personal project's coding agents (agent profiles), updating OpenCode plugins, setting or changing a container's timezone in a Dockerfile or deployment, setting up recurring local-dev maintenance, or keeping AGENTS.md and harness context within limits.
 ---
 
 # Development Best Practices
@@ -479,3 +479,42 @@ Do **not** set a local `TZ` on a multi-region service, on anything whose logs ar
 another organization's, or on a batch job whose schedule or partitioning is derived from local
 midnight. Note also that an image's `ENV TZ` is only a default — a Kubernetes Deployment setting
 `TZ` in its own env wins, so check the manifests before concluding the image decides.
+
+## Keep AGENTS.md and harness context within limits
+
+Different coding-agent harnesses enforce different size limits on always-on instruction files,
+and silently truncate or drop what overflows.
+
+### Hard limits by harness
+
+- **Antigravity:** **24,000 bytes per rule file** (after expanding `@` includes, truncated on a
+  line boundary) plus a **20,000-token aggregate budget** across all always-on and global rules
+  (over-budget rules are demoted to file-path pointers).
+- **Codex:** **32 KiB (32,768 bytes) cumulative** across all `AGENTS.md` files from repo root down
+  to the working directory (`project_doc_max_bytes` in `~/.codex/config.toml`; global
+  `~/.codex/AGENTS.md` is exempt). Truncates when the budget runs out and skips deeper nested files.
+- **Claude Code:** **4 MiB** hard cap per `CLAUDE.md` or fallback `AGENTS.md` (loaded whole up to
+  4 MiB; **skipped entirely** above 4 MiB). Recommends **< 200 lines** because adherence degrades
+  as always-on prompts grow.
+
+### Recommended `AGENTS.md` budget
+
+Target **< 200 lines** and **< 16–20 KB** so every harness loads the whole file with headroom for
+nested rules and instruction adherence stays high. Keep only always-needed invariants, core
+commands, and concise pointers; move episodic runbooks into `docs/` or on-demand `SKILL.md`
+files, and drop repo maps once they drift.
+
+### Other silent truncation traps to audit periodically
+
+- **Claude Code `MEMORY.md`:** Only the first **200 lines or 25 KB** (whichever comes first) is
+  loaded at session start; everything below is silently ignored until read explicitly.
+- **Claude Code skill catalog:** **1,536 chars** per skill description and **1%** of the context
+  window for all skill descriptions combined (on 200K contexts, least-used skills drop to
+  name-only once the catalog exceeds ~2,000 tokens).
+- **MCP tool descriptions and schemas:** Claude Code caps MCP tool descriptions / server
+  instructions at **4,096 chars**; connecting many servers floods the initial context window with
+  JSON schemas even before any truncation occurs.
+- **Tool outputs and compaction:** Antigravity `read_file` caps reads at 800 lines or 46 KB; Codex
+  truncates shell/MCP output around ~10 KiB / ~256 lines; Claude Code caps large tool results
+  unless an MCP server opts in. Auto-compaction preserves `AGENTS.md` (re-injected) but can drop
+  skills loaded mid-session and ad-hoc constraints from earlier turns.
