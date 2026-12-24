@@ -99,8 +99,14 @@ def test_agy_stop_and_ask_question_suppress_non_interactive_runs(
     should_notify: bool,
 ) -> None:
     hooks = json.loads(_AGY_HOOKS.read_text())["notifications"]
-    stop_cmd = hooks["Stop"][0]["command"]
-    ask_cmd = hooks["PreToolUse"][0]["hooks"][0]["command"]
+    repo_script = shlex.quote(str(_ROOT / ".gemini/config/notify_hook.py"))
+    stop_cmd = hooks["Stop"][0]["command"].replace(
+        "~/.gemini/config/notify_hook.py", repo_script
+    )
+    ask_cmd = hooks["PreToolUse"][0]["hooks"][0]["command"].replace(
+        "~/.gemini/config/notify_hook.py", repo_script
+    )
+    test_env = {"AGENT_NOTIFY_LOG": "", **extra_env}
 
     stop_dir = tmp_path / "stop"
     stop_dir.mkdir()
@@ -114,7 +120,7 @@ def test_agy_stop_and_ask_question_suppress_non_interactive_runs(
         },
         stop_dir,
         ancestor_cmd,
-        extra_env,
+        test_env,
     )
     assert json.loads(stop_out) == {}
     assert stop_notified is should_notify
@@ -128,7 +134,7 @@ def test_agy_stop_and_ask_question_suppress_non_interactive_runs(
         {"workspacePaths": ["/tmp/demo-app"], **payload_extra},
         ask_dir,
         ancestor_cmd,
-        extra_env,
+        test_env,
     )
     assert json.loads(ask_out) == {"decision": "allow"}
     assert ask_notified is should_notify

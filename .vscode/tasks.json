@@ -23,6 +23,7 @@
                 "Skills: update from remote sources",
                 "Skills: install remote (superpowers subset)",
                 // "Skills: install remote (all)",
+                "Sync: Claude settings globally",
                 "Sync: OpenCode config globally",
                 "Sync: Antigravity config globally",
                 "Sync: Codex completion hook globally",
@@ -245,8 +246,8 @@
         },
         {
             "label": "Sync: Antigravity config globally",
-            "detail": "Copy this project's .gemini/config/skills.json, .gemini/config/hooks.json and .gemini/antigravity-cli/settings.json to ~/.gemini/. Shows a diff unless you type 'yes'. agy reads global skills only from its own config dir, not ~/.agents/skills/, so skills.json registers ~/.agents/skills/ as an extra skill root (must be an absolute path: agy expands neither ~ nor a relative path there); hooks.json configures macOS desktop notifications on turn stop and ask_question; settings.json configures the agy CLI's default agentMode, notifications and permissions (replaces ~/.gemini/antigravity-cli/settings.json wholesale, so read the diff before confirming).",
-            "command": "bash \"${workspaceFolder}/scripts/sync_files.sh\" --confirm=${input:syncConfirm} \"${workspaceFolder}/.gemini/config/skills.json\" \"$HOME/.gemini/config/skills.json\" \"${workspaceFolder}/.gemini/config/hooks.json\" \"$HOME/.gemini/config/hooks.json\" \"${workspaceFolder}/.gemini/antigravity-cli/settings.json\" \"$HOME/.gemini/antigravity-cli/settings.json\""
+            "detail": "Copy this project's .gemini/config/skills.json, .gemini/config/hooks.json, .gemini/config/notify_hook.py and .gemini/antigravity-cli/settings.json to ~/.gemini/. Shows a diff unless you type 'yes'. agy reads global skills only from its own config dir, not ~/.agents/skills/, so skills.json registers ~/.agents/skills/ as an extra skill root (must be an absolute path: agy expands neither ~ nor a relative path there); hooks.json and notify_hook.py configure macOS desktop notifications on turn stop and ask_question; settings.json configures the agy CLI's default agentMode, notifications and permissions (replaces ~/.gemini/antigravity-cli/settings.json wholesale, so read the diff before confirming).",
+            "command": "bash \"${workspaceFolder}/scripts/sync_files.sh\" --confirm=${input:syncConfirm} \"${workspaceFolder}/.gemini/config/skills.json\" \"$HOME/.gemini/config/skills.json\" \"${workspaceFolder}/.gemini/config/hooks.json\" \"$HOME/.gemini/config/hooks.json\" \"${workspaceFolder}/.gemini/config/notify_hook.py\" \"$HOME/.gemini/config/notify_hook.py\" \"${workspaceFolder}/.gemini/antigravity-cli/settings.json\" \"$HOME/.gemini/antigravity-cli/settings.json\""
         },
         {
             "label": "Sync: Codex completion hook globally",
@@ -331,7 +332,11 @@
                 "  ⌘K ⌘S      Open Keyboard Shortcuts",
                 "  ⇧⌘P        Open the Command Palette → Tasks: Run Task → Show keyboard shortcuts"
             ],
-            "presentation": { "echo": false, "panel": "dedicated", "clear": true }
+            "presentation": {
+                "echo": false,
+                "panel": "dedicated",
+                "clear": true
+            }
         },
         {
             "label": "Sync: VSCode settings and tasks to Code User",
