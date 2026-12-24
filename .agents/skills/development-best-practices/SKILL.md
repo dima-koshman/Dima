@@ -1,6 +1,6 @@
 ---
 name: development-best-practices
-description: Cross-project local development hygiene and preferences — the worktree-to-main workflow, git branch/worktree cleanup, VS Code task conventions, direnv/environment-variable layout, and other day-to-day dev workflow conventions. Use when starting feature work in a worktree, finishing a branch, merging to main, pushing to main, monitoring or fixing a GitHub Actions run after a push, cleaning up local git branches, pruning merged/deleted branches, tidying worktrees, creating or renaming VS Code tasks, writing a local helper or dev script (prefer Python over shell), writing or editing YAML (block style by default), writing or changing a project's `.envrc`, deciding where to keep environment variables or credentials for local development, keeping global (work) skills, MCP servers or instructions out of a personal project's coding agents (agent profiles), updating OpenCode plugins, setting or changing a container's timezone in a Dockerfile or deployment, setting up recurring local-dev maintenance, or keeping AGENTS.md and harness context within limits.
+description: Cross-project local development hygiene and preferences — the worktree-to-main workflow, git branch/worktree cleanup, VS Code task conventions, direnv/environment-variable layout, and other day-to-day dev workflow conventions. Use when starting feature work in a worktree, finishing a branch, merging to main, pushing to main, monitoring or fixing a GitHub Actions run after a push, cleaning up local git branches, pruning merged/deleted branches, tidying worktrees, creating or renaming VS Code tasks, writing a local helper or dev script (prefer Python over shell), writing or editing YAML (block style by default), writing or changing a project's `.envrc`, deciding where to keep environment variables or credentials for local development, keeping global (work) skills, MCP servers or instructions out of a personal project's coding agents (agent profiles), updating OpenCode plugins, setting or changing a container's timezone in a Dockerfile or deployment, running a pre-merge cross-harness review, setting up periodic AGENTS.md maintenance, or keeping AGENTS.md and harness context within limits.
 ---
 
 # Development Best Practices
@@ -338,6 +338,37 @@ Leave the worktree directory in place when you are done. Stale directories under
 harmless; they get cleaned up in batch (see "Prune landed worktrees and branches"), not at the
 end of each task.
 
+## Cross-harness review before merging or opening an MR
+
+Before merging a branch into local `main` or opening an MR, get a second opinion from a
+*different* coding-agent CLI to avoid single-model blind spots:
+
+- **Invoke non-interactively and read-only** (never call the CLI you are already running in, never
+  recurse as a subagent, and put `/opt/homebrew/bin` on `PATH`):
+  - **Claude Code:** `claude -p "<prompt>" --model opus --output-format json --permission-mode plan </dev/null`
+    (capture `.session_id`, resume with `--resume <id>`)
+  - **Codex:** `codex exec review --base main -m gpt-6.3-astra --json` or
+    `codex exec -m gpt-6.3-astra --sandbox read-only --json -C <worktree>` without `--ephemeral`
+    (capture thread/session ID from JSONL, resume with `codex exec resume <id> "<prompt>"`)
+  - **Antigravity:** `agy -p "<prompt>" --model gemini-4-neon-high --output-format json --mode plan </dev/null`
+    (capture `.conversation_id`, resume with `--resume <id>`)
+- **Close the loop with session resume:** Verify each finding against the code (applying YAGNI),
+  fix valid issues, re-run checks, and **resume the same session ID** to have the reviewer
+  double-check the fixes until clean (or remaining items are declined with rationale). Report
+  which CLI/model reviewed the diff, and never silently skip the review on CLI errors.
+- **Optional bypassable `PreToolUse` merge gate:** Pair the convention with a small script
+  (e.g. `scripts/pre_merge_gate.py`) storing commit-SHA stamps under
+  `<git-common-dir>/pre-merge-reviews/<sha>.json` (shared across worktrees, invalidated when new
+  commits are added) and allowing explicit `SKIP_MERGE_REVIEW="<reason>"` for trivial changes.
+  Three pitfalls to avoid when writing one:
+  - **Claude Code `PreToolUse`:** emit empty stdout when allowing — emitting
+    `permissionDecision: "allow"` auto-approves unrelated Bash commands and skips permission prompts.
+  - **GUI-launched `PATH`:** resolve `.venv/bin/python` or `/opt/homebrew/bin/python3` before
+    system `python3` (macOS `/usr/bin/python3` is 3.9.6).
+  - **Chained commands:** track `cd`, `git checkout`/`switch` (verifying positional targets are
+    real branches or `-` via `@{-1}`, not file paths), strip redirections, and deny unresolvable
+    explicit refs (e.g. `$BRANCH`).
+
 ## Working in the primary checkout while worktrees are live
 
 Worktree agents merge into the primary checkout's working tree asynchronously, at a time you do not
@@ -518,3 +549,18 @@ files, and drop repo maps once they drift.
   truncates shell/MCP output around ~10 KiB / ~256 lines; Claude Code caps large tool results
   unless an MCP server opts in. Auto-compaction preserves `AGENTS.md` (re-injected) but can drop
   skills loaded mid-session and ad-hoc constraints from earlier turns.
+
+## Recurring project maintenance in `AGENTS.md`
+
+To keep recurring checks visible to every harness without bloating `AGENTS.md`:
+
+- Put a compact `periodic:` YAML frontmatter map at the top of `AGENTS.md` holding **only**
+  `every_days` and `last_done` (UTC `YYYY-MM-DD`, or `null` if never run) per task.
+- Keep detailed checklists, checkpoints, and rolling notes in a project-local
+  `.agents/skills/periodic-maintenance/SKILL.md` so `AGENTS.md` stays short and under harness caps.
+- Split tasks into two tiers at session start (due when `last_done + every_days <= today` or
+  `null`):
+  - **Auto-run read-only checks:** lightweight, non-mutating sweeps run automatically, summarized
+    at the end of the reply, with `last_done` recorded only on a clean `main` tree.
+  - **Offer-on-demand checks:** heavier or mutating reviews named in one line at session start and
+    run only when the user asks.

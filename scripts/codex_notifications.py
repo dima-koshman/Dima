@@ -16,15 +16,77 @@ _NOTIFICATION_PROGRAM = """\
 import json
 import os
 import pathlib
+import shlex
 import subprocess
 import sys
 
+_VALUE_FLAGS = {
+    "-c", "--config", "-m", "--model", "-p", "--profile", "-C", "--cd",
+    "-s", "--sandbox", "--enable", "--disable", "--add-dir",
+    "--local-provider", "-i", "--image",
+}
+
+def _is_non_interactive():
+    if os.environ.get("AGENT_NOTIFY_SILENT", "").strip():
+        return True
+    if os.environ.get("CODEX_NON_INTERACTIVE", "").strip().lower() in ("1", "true", "yes"):
+        return True
+    ps_bin = os.environ.get("AGENT_NOTIFY_PS", "/bin/ps")
+    pid = os.getppid()
+    for _ in range(12):
+        if pid <= 1:
+            break
+        try:
+            proc = subprocess.run(
+                [ps_bin, "-o", "ppid=,args=", "-p", str(pid)],
+                capture_output=True,
+                text=True,
+                timeout=2,
+            )
+        except Exception:
+            break
+        line = proc.stdout.strip()
+        if not line:
+            break
+        parts = line.split(None, 1)
+        if len(parts) < 2:
+            break
+        try:
+            next_pid = int(parts[0])
+        except ValueError:
+            break
+        try:
+            toks = shlex.split(parts[1])
+        except ValueError:
+            toks = parts[1].split()
+        for idx in (0, 1):
+            if idx < len(toks) and os.path.basename(toks[idx]) == "codex":
+                i = idx + 1
+                while i < len(toks):
+                    tok = toks[i]
+                    if tok == "--":
+                        break
+                    if tok in _VALUE_FLAGS:
+                        i += 2
+                        continue
+                    if tok.startswith("-"):
+                        i += 1
+                        continue
+                    if tok in ("exec", "e", "review"):
+                        return True
+                    break
+        if next_pid == pid:
+            break
+        pid = next_pid
+    return False
+
 event = json.load(sys.stdin)
-if sys.platform == "darwin" and event.get("hook_event_name") == "Stop":
+if sys.platform == "darwin" and event.get("hook_event_name") == "Stop" and not _is_non_interactive():
     project = pathlib.Path(event.get("cwd") or os.getcwd()).name
+    osa_bin = os.environ.get("AGENT_NOTIFY_OSASCRIPT", "/usr/bin/osascript")
     subprocess.run(
         [
-            "/usr/bin/osascript",
+            osa_bin,
             "-e",
             "on run argv",
             "-e",
