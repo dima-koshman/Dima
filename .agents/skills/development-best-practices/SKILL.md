@@ -1,6 +1,6 @@
 ---
 name: development-best-practices
-description: Cross-project local development hygiene and preferences — the worktree-to-main workflow, git branch/worktree cleanup, VS Code task conventions, direnv/environment-variable layout, and other day-to-day dev workflow conventions. Use when starting feature work in a worktree, finishing a branch, merging to main, pushing to main, monitoring or fixing a GitHub Actions run after a push, cleaning up local git branches, pruning merged/deleted branches, tidying worktrees, creating or renaming VS Code tasks, writing a local helper or dev script (prefer Python over shell), writing or editing YAML (block style by default), writing or changing a project's `.envrc`, deciding where to keep environment variables or credentials for local development, keeping global (work) skills, MCP servers or instructions out of a personal project's coding agents (agent profiles), updating OpenCode plugins, setting or changing a container's timezone in a Dockerfile or deployment, running a pre-merge cross-harness review, setting up periodic AGENTS.md maintenance, or keeping AGENTS.md and harness context within limits.
+description: Cross-project local development hygiene and preferences — the worktree-to-main workflow, git branch/worktree cleanup, VS Code task conventions, direnv/environment-variable layout, and other day-to-day dev workflow conventions. Use when starting feature work in a worktree, finishing a branch, merging to main, pushing to main, monitoring or fixing a GitHub Actions run after a push, cleaning up local git branches, pruning merged/deleted branches, tidying worktrees, creating or renaming VS Code tasks, writing a local helper or dev script (prefer Python over shell), writing or editing YAML (block style by default), writing or changing a project's `.envrc`, deciding where to keep environment variables or credentials for local development, keeping global (work) skills, MCP servers or instructions out of a personal project's coding agents (agent profiles), updating OpenCode plugins, setting or changing a container's timezone in a Dockerfile or deployment, running a pre-merge cross-harness review, setting up periodic AGENTS.md maintenance, keeping AGENTS.md and harness context within limits, planning expand-and-contract schema/config migrations, structuring pre-commit vs pre-push hooks, or troubleshooting gh CLI auth in sandboxes.
 ---
 
 # Development Best Practices
@@ -564,3 +564,46 @@ To keep recurring checks visible to every harness without bloating `AGENTS.md`:
     at the end of the reply, with `last_done` recorded only on a clean `main` tree.
   - **Offer-on-demand checks:** heavier or mutating reviews named in one line at session start and
     run only when the user asks.
+
+## Expand-and-contract for persistent schemas (DB, config, stored state)
+
+Expand-and-contract applies to **any persistent schema-based storage** — SQL tables/columns,
+JSON/YAML config rows with strict schemas, Consul/Vault/KV records, serialized state/checkpoints,
+caches, and message queues — whenever rolling deploys run new schema alongside old code or
+code-only rollbacks redeploy an earlier release without downgrading stored state.
+
+- **Expand (Deploy 1):** add new nullable or defaulted columns/keys alongside the old ones,
+  dual-write or backfill as needed, and switch readers to the new shape.
+- **Contract (Deploy 2+):** drop the old column/key or tighten constraints only after no running
+  instance or rollback target depends on it.
+- Reserve breaking/downtime migrations for rare changes that cannot coexist across versions.
+
+### Staged config-field lifecycle
+
+When strict-schema config models forbid unknown keys and containers read stored config only at
+boot, expand-and-contract becomes a three-release lifecycle:
+
+1. **Stage:** add the replacement field as `staged` (accepted, not read yet) and mark the old
+   field `deprecated` (still read). After deploy, populate the staged values on each stage.
+2. **Switch:** switch code to read the replacement and drop its status. Mark the old field
+   `removed` (accepted, never read). Automated post-deploy cleanup deletes removed keys from each
+   stage's stored config.
+3. **Delete:** remove the old field from code once dropped from every stage's stored config.
+   Pre-deploy config validation fails CI if any stage still stores it, preventing container
+   crash-loops.
+
+## Split fast pre-commit from full-suite pre-push hooks
+
+- Keep `pre-commit` fast (formatters, linters, typecheck, secret scanning, markdownlint, syntax
+  checks) so local commits stay instant and don't tempt `--no-verify`.
+- Put slower full offline test suites (e.g. `pytest`, frontend Vitest suites) on
+  `stages: [pre-push]` so broken branches are caught locally before pushing to CI or auto-deploy
+  branches.
+
+## macOS `gh` CLI keyring sandbox caveat
+
+On macOS, `gh` stores credentials in the Keychain. A restricted agent sandbox may be unable to
+read the keyring and falsely report an invalid token even when `gh auth status` succeeds in the
+user's terminal. Retry the required `gh` command with approved host execution (outside the
+sandbox, never root) before treating auth as broken, and never ask the user to expose or copy
+tokens.
