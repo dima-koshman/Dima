@@ -287,7 +287,14 @@ worktree session is gone.
 
 1. **Verify first.** Full check suite green in the worktree. Do not start integrating on a red tree.
 
-2. **Check the primary checkout is clean.** Git will not let two worktrees check out `main` at
+2. **Pre-merge review.** Before merging into `main`, run a read-only review of the branch diff
+   against `main` via a different coding-agent CLI (`claude`, `codex`, or `agy` — not the CLI you
+   are running in). If no other harness CLI is available or all other harnesses are out of
+   usage/quota, fall back to a read-only native subagent, preferably on a different model family
+   to reduce self-review bias. Verify findings against the code, fix valid issues, and re-check
+   until clean. Report which CLI/model (or fallback subagent/model) reviewed the diff.
+
+3. **Check the primary checkout is clean.** Git will not let two worktrees check out `main` at
    once, so the merge runs against the primary checkout's working tree from here. If someone — or
    another agent — has work in progress there, merging into it is destructive.
 
@@ -299,7 +306,7 @@ worktree session is gone.
    **Agent safety rule: if that prints anything, stop and tell the user. Do not merge into a dirty
    primary checkout.**
 
-3. **Merge locally.**
+4. **Merge locally.**
 
    ```bash
    git -C "$MAIN_ROOT" merge --no-ff <branch-name>
@@ -308,11 +315,11 @@ worktree session is gone.
    If the merge conflicts, resolve it here — you have the context for it. If `main` has moved in a
    way that makes the merge wrong rather than merely conflicted, say so instead of forcing it.
 
-4. **Ask before pushing.** A local merge is cheap to undo; a push to `main` is not, and it can
+5. **Ask before pushing.** A local merge is cheap to undo; a push to `main` is not, and it can
    trigger deploys. **Agent safety rule: never push to `main` unprompted — merge locally, report
    what landed, and ask for approval to push.**
 
-5. **Watch CI if the push triggers it.** After an approved push, check whether a workflow actually
+6. **Watch CI if the push triggers it.** After an approved push, check whether a workflow actually
    started — workflows are often filtered by branch and by `paths:`, so many pushes legitimately
    trigger nothing. Don't wait on a run that will never exist:
 

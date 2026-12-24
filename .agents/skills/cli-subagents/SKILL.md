@@ -19,8 +19,10 @@ flood your context.
 | `agy` | Google AI Pro/Ultra subscription (Antigravity) | `agy models`: Gemini 3.x, plus Claude Opus/Sonnet and GPT-OSS on the Google plan | Gemini's 1M-token context, or a second opinion billed to Google |
 
 Don't delegate to the CLI you are already running in: your own native subagents are cheaper and
-share your session. Run `<cli> --version` first if you're unsure it's installed — the script exits
-127 when it isn't.
+share your session. If no other CLI is installed or all other harnesses are out of usage/quota,
+fall back to a read-only native subagent — preferably from a different model family when your
+harness supports selecting one, to reduce bias. Run `<cli> --version` first if you're unsure it's
+installed — the script exits 127 when it isn't.
 
 ## Run it
 
