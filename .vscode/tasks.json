@@ -11,7 +11,7 @@
     "tasks": [
         {
             "label": "Setup: full sync this project to host",
-            "detail": "Install local tooling and sync the shared host configs for OpenCode, Antigravity, Codex, and VS Code. Type yes at the sync prompt to apply the changes. Review the Codex completion hook with /hooks after the first install.",
+            "detail": "Install local tooling and sync the shared host configs for Claude Code, OpenCode, Antigravity, Codex, and VS Code. Installs skills globally and never prompts: host configs are overwritten without confirmation, each diff is printed and the previous file is kept next to it as <file>.bak. To preview first, run the individual 'Sync:' tasks. Review the Codex completion hook with /hooks after the first install.",
             "dependsOrder": "sequence",
             "dependsOn": [
                 "Setup: update and upgrade Homebrew, npm",
@@ -20,16 +20,14 @@
                 "Setup: install daily brew/npm update (launchd)",
                 "Link: .claude/skills to .agents/skills",
                 "Skills: install local (all)",
-                "Skills: update from remote sources",
-                "Skills: install remote (superpowers subset)",
+                "Skills: install remote (superpowers subset, global)",
                 // "Skills: install remote (all)",
-                "Sync: Claude settings globally",
-                "Sync: OpenCode config globally",
-                "Sync: Antigravity config globally",
-                "Sync: Codex completion hook globally",
-                "Sync: VSCode settings and tasks to Code User",
+                "Sync: all host configs (no prompt)",
                 // "OpenWiki: install agent integrations",
-                "Pre-commit: install"
+                "Pre-commit: install",
+                // Last: it fails when a skill's source is unreachable (e.g. GitLab off VPN),
+                // and a failed task stops the sequence.
+                "Skills: update from remote sources"
             ]
         },
         {
@@ -192,6 +190,12 @@
             "command": "npx --yes skills add obra/superpowers --skill test-driven-development --skill subagent-driven-development --skill requesting-code-review --agent claude-code --agent opencode ${input:skillScope} --yes"
         },
         {
+            "label": "Skills: install remote (superpowers subset, global)",
+            "detail": "Same skills as 'Skills: install remote (superpowers subset)' (keep the two lists in sync), installed globally without the scope prompt. Used by the full host sync.",
+            "hide": true,
+            "command": "npx --yes skills add obra/superpowers --skill test-driven-development --skill subagent-driven-development --skill requesting-code-review --agent claude-code --agent opencode --global --yes"
+        },
+        {
             "label": "Skills: install remote (superpowers planning and debugging)",
             "detail": "On demand only, not part of setup: install brainstorming, writing-plans and systematic-debugging from obra/superpowers. Dropped on 2026-11-14 because AGENTS.md already carries their core rules and recent models need little of the rest; reinstall for the full spec -> plan -> subagent workflow. Prompts for install scope (default: this project).",
             "command": "npx --yes skills add obra/superpowers --skill brainstorming --skill writing-plans --skill systematic-debugging --agent claude-code --agent opencode ${input:skillScope} --yes"
@@ -237,17 +241,23 @@
         {
             "label": "Skills: update from remote sources",
             "detail": "Re-fetch all skills tracked in ~/.agents/.skill-lock.json from their remote sources and re-copy if changed",
-            "command": "npx skills update --yes"
+            "command": "npx --yes skills update --global --yes"
+        },
+        {
+            "label": "Sync: all host configs (no prompt)",
+            "detail": "Apply the Claude Code, OpenCode, Antigravity, VS Code and Codex hook syncs without asking. Used by the full host sync.",
+            "hide": true,
+            "command": "python3 \"${workspaceFolder}/scripts/sync_host_configs.py\" claude opencode antigravity vscode --confirm=yes && python3 \"${workspaceFolder}/scripts/codex_notifications.py\" sync --confirm=yes"
         },
         {
             "label": "Sync: OpenCode config globally",
             "detail": "Copy this project's OpenCode, CLI (TUI) and opencode-notifier configs plus the .mcp.json loader and schema to ~/.config/opencode. Shows a diff unless you type 'yes'. opencode v2 reads cli.json only from ~/.config/opencode (no project-level lookup), so .opencode/cli.json is inert in place and this task is what applies it after a fresh clone. opencode-notifier.json has no project-scoped lookup at all — the plugin hardcodes ~/.config/opencode/opencode-notifier.json (only OPENCODE_NOTIFIER_CONFIG_PATH overrides it), so this task is the only thing that makes the repo copy take effect.",
-            "command": "bash \"${workspaceFolder}/scripts/sync_files.sh\" --confirm=${input:syncConfirm} \"${workspaceFolder}/.opencode/opencode.jsonc\" \"$HOME/.config/opencode/opencode.jsonc\" \"${workspaceFolder}/.opencode/cli.json\" \"$HOME/.config/opencode/cli.json\" \"${workspaceFolder}/.opencode/opencode-notifier.json\" \"$HOME/.config/opencode/opencode-notifier.json\" \"${workspaceFolder}/.opencode/plugins/load-mcp-json.js\" \"$HOME/.config/opencode/plugins/load-mcp-json.js\" \"${workspaceFolder}/.opencode/schemas/claude-mcp.schema.json\" \"$HOME/.config/opencode/schemas/claude-mcp.schema.json\""
+            "command": "python3 \"${workspaceFolder}/scripts/sync_host_configs.py\" opencode --confirm=${input:syncConfirm}"
         },
         {
             "label": "Sync: Antigravity config globally",
             "detail": "Copy this project's .gemini/config/skills.json, .gemini/config/hooks.json, .gemini/config/notify_hook.py and .gemini/antigravity-cli/settings.json to ~/.gemini/. Shows a diff unless you type 'yes'. agy reads global skills only from its own config dir, not ~/.agents/skills/, so skills.json registers ~/.agents/skills/ as an extra skill root (must be an absolute path: agy expands neither ~ nor a relative path there); hooks.json and notify_hook.py configure macOS desktop notifications on turn stop and ask_question; settings.json configures the agy CLI's default agentMode, notifications and permissions (replaces ~/.gemini/antigravity-cli/settings.json wholesale, so read the diff before confirming).",
-            "command": "bash \"${workspaceFolder}/scripts/sync_files.sh\" --confirm=${input:syncConfirm} \"${workspaceFolder}/.gemini/config/skills.json\" \"$HOME/.gemini/config/skills.json\" \"${workspaceFolder}/.gemini/config/hooks.json\" \"$HOME/.gemini/config/hooks.json\" \"${workspaceFolder}/.gemini/config/notify_hook.py\" \"$HOME/.gemini/config/notify_hook.py\" \"${workspaceFolder}/.gemini/antigravity-cli/settings.json\" \"$HOME/.gemini/antigravity-cli/settings.json\""
+            "command": "python3 \"${workspaceFolder}/scripts/sync_host_configs.py\" antigravity --confirm=${input:syncConfirm}"
         },
         {
             "label": "Sync: Codex completion hook globally",
@@ -278,7 +288,7 @@
         {
             "label": "Sync: Claude settings globally",
             "detail": "Copy this project's Claude Code settings to ~/.claude/settings.json. Shows a diff unless you type 'yes'. Note this replaces the file wholesale — any global-only keys (e.g. a permissions.allow list) are dropped, so read the diff before confirming.",
-            "command": "bash \"${workspaceFolder}/scripts/sync_files.sh\" --confirm=${input:syncConfirm} \"${workspaceFolder}/.claude/settings.json\" \"$HOME/.claude/settings.json\""
+            "command": "python3 \"${workspaceFolder}/scripts/sync_host_configs.py\" claude --confirm=${input:syncConfirm}"
         },
         {
             "label": "Sync: MCP servers globally",
@@ -341,7 +351,7 @@
         {
             "label": "Sync: VSCode settings and tasks to Code User",
             "detail": "Overwrite VS Code User settings.json, tasks.json and keybindings.json with the copies in .vscode. Shows a diff unless you type 'yes'.",
-            "command": "bash \"${workspaceFolder}/scripts/sync_files.sh\" --confirm=${input:syncConfirm} \"${workspaceFolder}/.vscode/settings.json\" \"$HOME/Library/Application Support/Code/User/settings.json\" \"${workspaceFolder}/.vscode/tasks.json\" \"$HOME/Library/Application Support/Code/User/tasks.json\" \"${workspaceFolder}/.vscode/keybindings.json\" \"$HOME/Library/Application Support/Code/User/keybindings.json\""
+            "command": "python3 \"${workspaceFolder}/scripts/sync_host_configs.py\" vscode --confirm=${input:syncConfirm}"
         },
         {
             "label": "OpenCode: list running processes",

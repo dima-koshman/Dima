@@ -4,7 +4,8 @@
 # Usage: sync_files.sh [--confirm=<value>] <src> <dest> [<src> <dest> ...]
 #
 # Without --confirm=yes this is a dry run: it only prints the diff of what
-# would change. Pass --confirm=yes to actually overwrite the destinations.
+# would change. Pass --confirm=yes to actually overwrite the destinations;
+# the previous version of each is kept as <dest>.bak.
 set -euo pipefail
 
 CONFIRM=""
@@ -82,6 +83,9 @@ while [ "$#" -gt 0 ]; do
 	DEST="$2"
 	shift 2
 	mkdir -p "$(dirname "$DEST")"
+	if [ -f "$DEST" ]; then
+		cp -pf "$DEST" "$DEST.bak"
+	fi
 	cp -f "$SRC" "$DEST"
 	echo "wrote: $DEST"
 done
